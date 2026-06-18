@@ -22,6 +22,7 @@ struct DashboardView: View {
     @State private var copied = false
     @State private var copiedFlash: DashboardCopiedFlash?
     @State private var importMessage: String?
+    @State private var seededDemoData = false
     private let parser = OTPAUTHParser()
     private let migrationDecoder = GoogleMigrationDecoder()
     private let secretStore = KeychainService()
@@ -117,6 +118,7 @@ struct DashboardView: View {
         }
         .sensoryFeedback(.success, trigger: copied)
         .task {
+            await seedScreenshotDemoIfNeeded()
             while !Task.isCancelled {
                 tick = .now
                 try? await Task.sleep(for: .seconds(1))
@@ -316,6 +318,36 @@ struct DashboardView: View {
 
     private var hasUnfiledItems: Bool {
         items.contains { $0.folderID == nil }
+    }
+
+    private func seedScreenshotDemoIfNeeded() async {
+        guard AppRuntime.isScreenshotDemo, !seededDemoData, items.isEmpty else { return }
+        seededDemoData = true
+
+        let personal = AuthFolder(name: "Personal", sortOrder: 1)
+        modelContext.insert(personal)
+
+        let demos: [(String, String, UUID?, Bool)] = [
+            ("Fuzzyhead", "brad@fuzzyhead.net", personal.id, true),
+            ("GitHub", "bradley", nil, false),
+            ("Stripe", "fuzzyhead", nil, false)
+        ]
+
+        for demo in demos {
+            do {
+                let keyID = UUID().uuidString
+                try await secretStore.save(secret: Base32.decode("JBSWY3DPEHPK3PXP"), id: keyID)
+                modelContext.insert(AuthItem(
+                    issuer: demo.0,
+                    accountName: demo.1,
+                    secretKeyID: keyID,
+                    folderID: demo.2,
+                    isPinned: demo.3
+                ))
+            } catch {
+                assertionFailure("Unable to seed screenshot demo account: \(error)")
+            }
+        }
     }
 
     private var addToolbarButton: some View {

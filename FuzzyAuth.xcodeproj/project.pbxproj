@@ -37,6 +37,7 @@
 		10000000000000000000001C /* Sources/FuzzyAuthApp/Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001C /* Sources/FuzzyAuthApp/Resources/Assets.xcassets */; };
 		10000000000000000000001D /* Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001F /* Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift */; };
 		100000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift */; };
+		100000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -83,6 +84,7 @@
 		20000000000000000000001F /* Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000020 /* FuzzyAuthUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FuzzyAuthUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -169,6 +171,7 @@
 			isa = PBXGroup;
 			children = (
 				20000000000000000000001F /* Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift */,
+				200000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift */,
 			);
 			name = Tests;
 			sourceTree = "<group>";
@@ -295,6 +298,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				10000000000000000000001D /* Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift in Sources */,
+				100000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -16,4 +16,12 @@ enum AppRuntime {
         false
         #endif
     }
+
+    static var isScreenshotDemo: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("--screenshot-demo")
+        #else
+        false
+        #endif
+    }
 }
