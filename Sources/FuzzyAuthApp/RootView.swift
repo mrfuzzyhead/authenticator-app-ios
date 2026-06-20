@@ -52,11 +52,14 @@ private struct LockedView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            AppIconMark()
+                .padding(.top, 54)
+                .padding(.bottom, 18)
+
             Text("Fuzzy\nAuthenticator")
                 .font(.system(size: 58, weight: .black))
                 .lineLimit(2)
                 .minimumScaleFactor(0.72)
-                .padding(.top, 54)
 
             Spacer()
 
@@ -114,6 +117,17 @@ private struct LockedView: View {
         } catch {
             errorMessage = "Face ID is required before codes can be shown."
         }
+    }
+}
+
+private struct AppIconMark: View {
+    var body: some View {
+        Image("FuzzyAuthIcon")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 78, height: 78)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
