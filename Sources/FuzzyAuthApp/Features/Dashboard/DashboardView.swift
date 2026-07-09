@@ -11,7 +11,6 @@ struct DashboardView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \AuthFolder.sortOrder) private var folders: [AuthFolder]
     @Query private var items: [AuthItem]
-    let lockAction: () -> Void
     @State private var showingAddFolder = false
     @State private var showingScanner = false
     @State private var editingFolder: AuthFolder?

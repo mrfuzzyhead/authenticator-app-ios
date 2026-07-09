@@ -3,6 +3,10 @@ import XCTest
 @MainActor
 final class FuzzyAuthScreenshotTests: XCTestCase {
     func testGenerateAppStoreScreenshots() throws {
+        guard Bundle.main.bundlePath.contains("FuzzyAuthUITests-Runner.app") else {
+            throw XCTSkip("Run screenshot capture from the FuzzyAuth iOS UI-test scheme.")
+        }
+
         let outputDirectory = ProcessInfo.processInfo.environment["FUZZY_AUTH_SCREENSHOT_DIR"]
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
                 .appendingPathComponent("fuzzy-auth-app-store-screenshots")
@@ -12,9 +16,8 @@ final class FuzzyAuthScreenshotTests: XCTestCase {
         app.launchArguments = ["--ui-testing", "--reset-state", "--screenshot-demo"]
         app.launch()
 
-        capture("01-face-id-setup", outputDirectory: outputDirectory)
-        unlockIfNeeded(app)
-        capture("02-dashboard", outputDirectory: outputDirectory)
+        waitForDashboard(app)
+        capture("01-dashboard", outputDirectory: outputDirectory)
 
         app.buttons["Other"].tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "authItem.")).firstMatch.waitForExistence(timeout: 5))
@@ -26,13 +29,7 @@ final class FuzzyAuthScreenshotTests: XCTestCase {
         capture("04-qr-scanner", outputDirectory: outputDirectory)
     }
 
-    private func unlockIfNeeded(_ app: XCUIApplication) {
-        if app.buttons["faceid.enable"].waitForExistence(timeout: 5) {
-            app.buttons["faceid.enable"].tap()
-        }
-        if app.buttons["lock.unlock"].waitForExistence(timeout: 2) {
-            app.buttons["lock.unlock"].tap()
-        }
+    private func waitForDashboard(_ app: XCUIApplication) {
         XCTAssertTrue(app.staticTexts["Authenticator"].waitForExistence(timeout: 5))
     }
 

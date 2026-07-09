@@ -2,17 +2,17 @@ import XCTest
 
 @MainActor
 final class FuzzyAuthUITests: XCTestCase {
-    func testFirstLaunchFaceIDGate() throws {
+    func testFirstLaunchShowsDashboard() throws {
         let app = try makeApp()
         app.launch()
 
-        XCTAssertTrue(app.buttons["faceid.enable"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["dashboard.allItems"].waitForExistence(timeout: 5))
     }
 
     func testAddAccountFlow() throws {
         let app = try makeApp()
         app.launch()
-        unlockIfNeeded(app)
+        waitForDashboard(app)
         let account = "add-\(UUID().uuidString.prefix(8))@example.com"
 
         app.buttons["toolbar.add"].tap()
@@ -30,7 +30,7 @@ final class FuzzyAuthUITests: XCTestCase {
     func testImportAccountFlow() throws {
         let app = try makeApp()
         app.launch()
-        unlockIfNeeded(app)
+        waitForDashboard(app)
         let account = "import-\(UUID().uuidString.prefix(8))@example.com"
 
         app.buttons["toolbar.import"].tap()
@@ -47,7 +47,7 @@ final class FuzzyAuthUITests: XCTestCase {
     func testEmptyFolderShowsMessage() throws {
         let app = try makeApp()
         app.launch()
-        unlockIfNeeded(app)
+        waitForDashboard(app)
         let folderName = "Empty \(UUID().uuidString.prefix(6))"
 
         app.buttons["dashboard.newFolder"].tap()
@@ -65,7 +65,7 @@ final class FuzzyAuthUITests: XCTestCase {
     func testPinCopyAndExportFlow() throws {
         let app = try makeApp()
         app.launch()
-        unlockIfNeeded(app)
+        waitForDashboard(app)
         addSampleAccount(in: app)
 
         app.buttons["dashboard.allItems"].tap()
@@ -94,13 +94,7 @@ final class FuzzyAuthUITests: XCTestCase {
         return app
     }
 
-    private func unlockIfNeeded(_ app: XCUIApplication) {
-        if app.buttons["faceid.enable"].waitForExistence(timeout: 3) {
-            app.buttons["faceid.enable"].tap()
-        }
-        if app.buttons["lock.unlock"].waitForExistence(timeout: 2) {
-            app.buttons["lock.unlock"].tap()
-        }
+    private func waitForDashboard(_ app: XCUIApplication) {
         XCTAssertTrue(app.buttons["dashboard.allItems"].waitForExistence(timeout: 5))
     }
 
