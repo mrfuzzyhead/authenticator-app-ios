@@ -16,6 +16,7 @@ struct ItemListView: View {
     @State private var copiedFlash: CopiedFlash?
     @State private var editingItem: AuthItem?
     @State private var deletingItem: AuthItem?
+    @State private var reorderError: String?
     private let secretStore = KeychainService()
     private let otpService = OTPService()
 
@@ -34,20 +35,6 @@ struct ItemListView: View {
                     copyAction: { copy(item) }
                 )
                 .itemListRow(top: 16, bottom: 16)
-                .draggable(item.id.uuidString)
-                .dropDestination(for: String.self) { droppedItemIDs, _ in
-                    guard
-                        let droppedItemID = droppedItemIDs.first,
-                        let draggedItemID = UUID(uuidString: droppedItemID)
-                    else {
-                        return false
-                    }
-
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        moveItem(draggedItemID, item.id)
-                    }
-                    return true
-                }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button {
                         deletingItem = item
@@ -71,6 +58,7 @@ struct ItemListView: View {
                     .tint(.yellow)
                 }
             }
+            .onMove(perform: moveItems)
 
             Color.clear
                 .frame(height: 80)
@@ -83,6 +71,12 @@ struct ItemListView: View {
         .navigationTitle(selection.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+                    .disabled(scopedItems.count < 2)
+            }
+        }
         #endif
         .sheet(item: $editingItem) { item in
             OTPItemEditorSheet(item: item)
@@ -91,6 +85,14 @@ struct ItemListView: View {
             DeleteConfirmSheet(title: "Delete OTP", message: "Delete \(item.displayName)?") {
                 modelContext.delete(item)
             }
+        }
+        .alert("Unable to Save Order", isPresented: Binding(
+            get: { reorderError != nil },
+            set: { if !$0 { reorderError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(reorderError ?? "The new order could not be saved.")
         }
         .sensoryFeedback(.success, trigger: copied)
         .task {
@@ -155,24 +157,20 @@ struct ItemListView: View {
         item.updatedAt = .now
     }
 
-    private func moveItem(_ draggedItemID: UUID, _ targetItemID: UUID) {
+    private func moveItems(fromOffsets source: IndexSet, toOffset destination: Int) {
         var reorderedItems = scopedItems
-        guard
-            let sourceIndex = reorderedItems.firstIndex(where: { $0.id == draggedItemID }),
-            let targetIndex = reorderedItems.firstIndex(where: { $0.id == targetItemID }),
-            sourceIndex != targetIndex
-        else {
-            return
-        }
-
-        let draggedItem = reorderedItems.remove(at: sourceIndex)
-        reorderedItems.insert(draggedItem, at: min(targetIndex, reorderedItems.endIndex))
+        reorderedItems.move(fromOffsets: source, toOffset: destination)
 
         for (index, item) in reorderedItems.enumerated() {
             item.sortOrder = index + 1
             item.updatedAt = .now
         }
-        try? modelContext.save()
+
+        do {
+            try modelContext.save()
+        } catch {
+            reorderError = error.localizedDescription
+        }
     }
 
     private func generatedCode(for item: AuthItem) async throws -> OTPCode {
