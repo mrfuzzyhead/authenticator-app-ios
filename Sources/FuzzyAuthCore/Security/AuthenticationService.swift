@@ -11,10 +11,10 @@ public enum AuthenticationReason: Sendable {
     public var prompt: String {
         switch self {
         case .firstLaunch: "Enable Face ID to protect your authenticator codes."
-        case .coldLaunch: "Unlock Fuzzy Auth."
-        case .lockNow: "Re-authenticate to unlock Fuzzy Auth."
+        case .coldLaunch: "Unlock Authenticator."
+        case .lockNow: "Re-authenticate to unlock Authenticator."
         case .export: "Authenticate before exporting secrets."
-        case .timeout: "Unlock Fuzzy Auth."
+        case .timeout: "Unlock Authenticator."
         }
     }
 }

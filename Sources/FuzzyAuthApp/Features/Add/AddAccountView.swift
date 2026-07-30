@@ -34,7 +34,7 @@ struct AddAccountView: View {
                 Section("Options") {
                     Picker("Folder", selection: $folderID) {
                         Text("Unfiled").tag(UUID?.none)
-                        ForEach(folders) { folder in
+                        ForEach(FolderSorter().sortedFolders(folders)) { folder in
                             Text(folder.name).tag(Optional(folder.id))
                         }
                     }

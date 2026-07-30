@@ -1,4 +1,4 @@
-# Fuzzy Auth
+# Authenticator
 
 Native SwiftUI authenticator app for iOS 26. The app is fully offline, stores TOTP secrets in Keychain only, and supports Google Authenticator migration imports plus encrypted JSON backups.
 

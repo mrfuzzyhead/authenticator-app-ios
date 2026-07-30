@@ -26,7 +26,7 @@ struct ManageFoldersView: View {
                 }
 
                 Section("Folders") {
-                    ForEach(folders) { folder in
+                    ForEach(FolderSorter().sortedFolders(folders)) { folder in
                         FolderEditorRow(folder: folder, deleteAction: { delete(folder) })
                     }
                 }

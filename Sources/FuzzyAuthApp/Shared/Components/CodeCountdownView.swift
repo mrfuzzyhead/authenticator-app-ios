@@ -29,6 +29,8 @@ struct CodeCountdownView: View {
                 .minimumScaleFactor(0.75)
                 .monospacedDigit()
                 .foregroundStyle(isCodeFlashed ? Color.gray : Color.primary)
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.3), value: code)
                 .accessibilityLabel("Current code \(code)")
 
             ProgressView(value: Double(remainingSeconds), total: Double(period))

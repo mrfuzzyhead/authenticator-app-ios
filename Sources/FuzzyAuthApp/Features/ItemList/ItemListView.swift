@@ -34,6 +34,20 @@ struct ItemListView: View {
                     copyAction: { copy(item) }
                 )
                 .itemListRow(top: 16, bottom: 16)
+                .draggable(item.id.uuidString)
+                .dropDestination(for: String.self) { droppedItemIDs, _ in
+                    guard
+                        let droppedItemID = droppedItemIDs.first,
+                        let draggedItemID = UUID(uuidString: droppedItemID)
+                    else {
+                        return false
+                    }
+
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        moveItem(draggedItemID, item.id)
+                    }
+                    return true
+                }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button {
                         deletingItem = item
@@ -139,6 +153,26 @@ struct ItemListView: View {
     private func togglePin(_ item: AuthItem) {
         item.isPinned.toggle()
         item.updatedAt = .now
+    }
+
+    private func moveItem(_ draggedItemID: UUID, _ targetItemID: UUID) {
+        var reorderedItems = scopedItems
+        guard
+            let sourceIndex = reorderedItems.firstIndex(where: { $0.id == draggedItemID }),
+            let targetIndex = reorderedItems.firstIndex(where: { $0.id == targetItemID }),
+            sourceIndex != targetIndex
+        else {
+            return
+        }
+
+        let draggedItem = reorderedItems.remove(at: sourceIndex)
+        reorderedItems.insert(draggedItem, at: min(targetIndex, reorderedItems.endIndex))
+
+        for (index, item) in reorderedItems.enumerated() {
+            item.sortOrder = index + 1
+            item.updatedAt = .now
+        }
+        try? modelContext.save()
     }
 
     private func generatedCode(for item: AuthItem) async throws -> OTPCode {

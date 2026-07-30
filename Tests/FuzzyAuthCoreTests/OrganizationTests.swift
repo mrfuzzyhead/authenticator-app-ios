@@ -17,6 +17,30 @@ struct OrganizationTests {
         #expect(sorted.map(\.issuer) == ["Alpha", "Acme", "Beta"])
     }
 
+    @Test("Manual code order takes precedence")
+    func manualCodeOrderTakesPrecedence() {
+        let items = [
+            AuthItem(issuer: "Alpha", accountName: "a", secretKeyID: "1", sortOrder: 2),
+            AuthItem(issuer: "Beta", accountName: "b", secretKeyID: "2", sortOrder: 1)
+        ]
+
+        let sorted = FolderSorter().sortedItems(items)
+
+        #expect(sorted.map(\.issuer) == ["Beta", "Alpha"])
+    }
+
+    @Test("Folders sort alphabetically")
+    func foldersSortAlphabetically() {
+        let folders = [
+            AuthFolder(name: "Zulu", sortOrder: 1),
+            AuthFolder(name: "Alpha", sortOrder: 2)
+        ]
+
+        let sorted = FolderSorter().sortedFolders(folders)
+
+        #expect(sorted.map(\.name) == ["Alpha", "Zulu"])
+    }
+
     @Test("Duplicate detector skips existing and repeated imports")
     func duplicateDetectorSkipsDuplicates() {
         let existing = [AuthItem(issuer: "Example", accountName: "me@example.com", secretKeyID: "1")]

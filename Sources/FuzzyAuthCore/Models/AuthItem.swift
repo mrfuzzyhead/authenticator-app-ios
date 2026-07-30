@@ -9,6 +9,7 @@ public final class AuthItem {
     public var secretKeyID: String
     public var folderID: UUID?
     public var isPinned: Bool
+    public var sortOrder: Int = 0
     public var digits: Int
     public var period: Int
     public var algorithmRawValue: String
@@ -22,6 +23,7 @@ public final class AuthItem {
         secretKeyID: String,
         folderID: UUID? = nil,
         isPinned: Bool = false,
+        sortOrder: Int = 0,
         digits: Int = 6,
         period: Int = 30,
         algorithm: OTPAlgorithm = .sha1,
@@ -34,6 +36,7 @@ public final class AuthItem {
         self.secretKeyID = secretKeyID
         self.folderID = folderID
         self.isPinned = isPinned
+        self.sortOrder = sortOrder
         self.digits = digits
         self.period = period
         self.algorithmRawValue = algorithm.rawValue

@@ -4,7 +4,7 @@ Date: 2026-06-17
 
 ## Scope
 
-Reviewed the greenfield Fuzzy Auth implementation in this repository:
+Reviewed the greenfield Authenticator implementation in this repository:
 
 - SwiftData models store folder and authenticator metadata.
 - Keychain stores TOTP secrets using `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`.

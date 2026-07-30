@@ -11,6 +11,7 @@ struct DashboardView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \AuthFolder.sortOrder) private var folders: [AuthFolder]
     @Query private var items: [AuthItem]
+    @State private var navigationPath: [FolderSelection] = []
     @State private var showingAddFolder = false
     @State private var showingScanner = false
     @State private var editingFolder: AuthFolder?
@@ -22,55 +23,57 @@ struct DashboardView: View {
     @State private var copiedFlash: DashboardCopiedFlash?
     @State private var importMessage: String?
     @State private var seededDemoData = false
+    @State private var searchText = ""
     private let parser = OTPAUTHParser()
     private let migrationDecoder = GoogleMigrationDecoder()
     private let secretStore = KeychainService()
     private let otpService = OTPService()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationPath) {
             List {
-                ForEach(dashboardRows) { row in
-                    dashboardRowView(row)
+                if trimmedSearchText.isEmpty {
+                    ForEach(dashboardRows) { row in
+                        dashboardRowView(row)
+                    }
+                } else if searchResults.isEmpty {
+                    SearchEmptyRow()
+                        .dashboardListRow(top: 24, bottom: 24)
+                } else {
+                    ForEach(searchResults) { item in
+                        searchResultRow(item)
+                    }
                 }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .scrollIndicators(.hidden)
             .background(Color.authBackground.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    showingAddFolder = true
-                } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: "plus")
-                        Text("Add folder")
-                    }
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(.primary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("dashboard.newFolder")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 32)
-                .padding(.top, 16)
-                .background(Color.authBackground)
-            }
             .navigationDestination(for: FolderSelection.self) { selection in
                 ItemListView(selection: selection)
             }
             .navigationTitle("Authenticator")
             #if os(iOS)
+            .searchable(
+                text: $searchText,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Search codes"
+            )
+            #else
+            .searchable(text: $searchText, placement: .automatic, prompt: "Search codes")
+            #endif
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    addFolderToolbarButton
                     addToolbarButton
                 }
             }
             #else
             .toolbar {
-                ToolbarItem {
+                ToolbarItemGroup {
+                    addFolderToolbarButton
                     addToolbarButton
                 }
             }
@@ -127,6 +130,18 @@ struct DashboardView: View {
 
     private var pinnedItems: [AuthItem] {
         FolderSorter().sortedItems(items.filter(\.isPinned))
+    }
+
+    private var trimmedSearchText: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var searchResults: [AuthItem] {
+        guard !trimmedSearchText.isEmpty else { return [] }
+        return FolderSorter().sortedItems(items.filter {
+            $0.issuer.localizedCaseInsensitiveContains(trimmedSearchText)
+                || $0.accountName.localizedCaseInsensitiveContains(trimmedSearchText)
+        })
     }
 
     private var dashboardRows: [DashboardRow] {
@@ -211,6 +226,11 @@ struct DashboardView: View {
 
     private func addFolder(named name: String) {
         modelContext.insert(AuthFolder(name: name, sortOrder: folders.count + 1))
+    }
+
+    private func togglePin(_ item: AuthItem) {
+        item.isPinned.toggle()
+        item.updatedAt = .now
     }
 
     private func delete(_ folder: AuthFolder) {
@@ -302,6 +322,10 @@ struct DashboardView: View {
                 ))
                 imported += 1
             }
+            try modelContext.save()
+            if imported > 0 {
+                navigationPath = [.system(.unfiled)]
+            }
             importMessage = "Imported \(imported), skipped \(result.skipped.count)."
         } catch {
             importMessage = "This QR code could not be imported."
@@ -355,8 +379,50 @@ struct DashboardView: View {
         } label: {
             Image(systemName: "plus")
         }
-        .accessibilityLabel("Add")
+        .accessibilityLabel("Add QR Code")
         .accessibilityIdentifier("toolbar.add")
+    }
+
+    private var addFolderToolbarButton: some View {
+        Button {
+            showingAddFolder = true
+        } label: {
+            Image(systemName: "folder.badge.plus")
+        }
+        .accessibilityLabel("Add Folder")
+        .accessibilityIdentifier("dashboard.newFolder")
+    }
+
+    private func searchResultRow(_ item: AuthItem) -> some View {
+        LiveMinimalAuthItemRow(
+            item: item,
+            tick: tick,
+            isCopied: copiedFlash?.itemID == item.id,
+            copyAction: { copy(item) }
+        )
+        .dashboardListRow()
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button {
+                deletingItem = item
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+            .tint(.red)
+
+            Button {
+                editingItem = item
+            } label: {
+                Label("Edit", systemImage: "pencil")
+            }
+            .tint(.blue)
+
+            Button {
+                togglePin(item)
+            } label: {
+                Label(item.isPinned ? "Unpin" : "Pin", systemImage: item.isPinned ? "pin.slash" : "pin")
+            }
+            .tint(.yellow)
+        }
     }
 }
 
@@ -391,7 +457,7 @@ struct AppHeader: View {
 
     var body: some View {
         HStack(alignment: .top) {
-            Text("Fuzzy\nAuthenticator")
+            Text("Authenticator")
                 .font(.system(size: 58, weight: .black))
                 .lineLimit(2)
                 .minimumScaleFactor(0.72)
@@ -436,5 +502,15 @@ private struct FolderRow: View {
             Spacer(minLength: 0)
         }
         .contentShape(Rectangle())
+    }
+}
+
+private struct SearchEmptyRow: View {
+    var body: some View {
+        Text("No matching codes")
+            .font(.system(size: 28, weight: .light))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
+            .accessibilityIdentifier("search.empty")
     }
 }

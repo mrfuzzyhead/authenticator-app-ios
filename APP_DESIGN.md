@@ -1,8 +1,8 @@
-# Fuzzy Auth App Design
+# Authenticator App Design
 
 ## Product Shape
 
-Fuzzy Auth is a first-party-feeling iOS 26 authenticator for personal offline use. The app starts locked, requires Face ID setup on first launch, and then opens into a folder-first dashboard.
+Authenticator is a first-party-feeling iOS 26 authenticator for personal offline use. The app starts locked, requires Face ID setup on first launch, and then opens into a folder-first dashboard.
 
 ## Navigation
 

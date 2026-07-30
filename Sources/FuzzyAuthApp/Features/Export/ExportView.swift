@@ -29,7 +29,7 @@ struct ExportView: View {
                     if scope == .folder {
                         Picker("Folder", selection: $selectedFolderID) {
                             Text("Choose Folder").tag(UUID?.none)
-                            ForEach(folders) { folder in
+                            ForEach(sortedFolders) { folder in
                                 Text(folder.name).tag(Optional(folder.id))
                             }
                         }
@@ -63,7 +63,7 @@ struct ExportView: View {
             }
             .navigationTitle("Export")
             .onAppear {
-                selectedFolderID = selectedFolderID ?? folders.first?.id
+                selectedFolderID = selectedFolderID ?? sortedFolders.first?.id
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -120,6 +120,10 @@ struct ExportView: View {
 
     private var canExport: Bool {
         password.count >= 12 && (scope != .folder || selectedFolderID != nil)
+    }
+
+    private var sortedFolders: [AuthFolder] {
+        FolderSorter().sortedFolders(folders)
     }
 
     private func scopedItems() -> [AuthItem] {

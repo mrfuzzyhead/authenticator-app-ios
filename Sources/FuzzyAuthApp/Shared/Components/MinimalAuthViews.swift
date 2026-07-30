@@ -73,6 +73,8 @@ struct LiveMinimalAuthItemRow: View {
                     .tracking(9)
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.3), value: formattedCode)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -282,8 +284,8 @@ struct QRScannerScreen: View {
                     .background(.black.opacity(0.22), in: Circle())
             }
             .buttonStyle(.plain)
-            .padding(.top, 60)
-            .padding(.trailing, 32)
+            .padding(.top, 12)
+            .padding(.trailing, 16)
             .accessibilityIdentifier("scanner.close")
         }
         .background(Color.gray.ignoresSafeArea())
@@ -371,7 +373,7 @@ private struct FolderPickerField: View {
             Button("No folder") {
                 selection = nil
             }
-            ForEach(folders) { folder in
+            ForEach(FolderSorter().sortedFolders(folders)) { folder in
                 Button(folder.name) {
                     selection = folder.id
                 }
