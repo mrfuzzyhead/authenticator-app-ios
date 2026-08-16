@@ -16,7 +16,6 @@
 		100000000000000000000008 /* Sources/FuzzyAuthApp/Features/Add/AddAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000008 /* Sources/FuzzyAuthApp/Features/Add/AddAccountView.swift */; };
 		100000000000000000000009 /* Sources/FuzzyAuthApp/Features/Import/ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000009 /* Sources/FuzzyAuthApp/Features/Import/ImportView.swift */; };
 		10000000000000000000000A /* Sources/FuzzyAuthApp/Features/Import/QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000A /* Sources/FuzzyAuthApp/Features/Import/QRScannerView.swift */; };
-		10000000000000000000000B /* Sources/FuzzyAuthApp/Features/Export/ExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000B /* Sources/FuzzyAuthApp/Features/Export/ExportView.swift */; };
 		10000000000000000000000C /* Sources/FuzzyAuthApp/Features/Settings/SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000C /* Sources/FuzzyAuthApp/Features/Settings/SettingsView.swift */; };
 		10000000000000000000000D /* Sources/FuzzyAuthApp/Features/Settings/ManageFoldersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000D /* Sources/FuzzyAuthApp/Features/Settings/ManageFoldersView.swift */; };
 		10000000000000000000000E /* Sources/FuzzyAuthApp/Shared/Components/AuthItemRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000E /* Sources/FuzzyAuthApp/Shared/Components/AuthItemRow.swift */; };
@@ -37,6 +36,7 @@
 		10000000000000000000001D /* Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001F /* Tests/FuzzyAuthUITests/FuzzyAuthUITests.swift */; };
 		100000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift */; };
 		100000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift */; };
+		100000000000000000000023 /* Sources/FuzzyAuthApp/Shared/BackupCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000023 /* Sources/FuzzyAuthApp/Shared/BackupCoordinator.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,7 +59,6 @@
 		200000000000000000000008 /* Sources/FuzzyAuthApp/Features/Add/AddAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Features/Add/AddAccountView.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000009 /* Sources/FuzzyAuthApp/Features/Import/ImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Features/Import/ImportView.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000A /* Sources/FuzzyAuthApp/Features/Import/QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Features/Import/QRScannerView.swift; sourceTree = SOURCE_ROOT; };
-		20000000000000000000000B /* Sources/FuzzyAuthApp/Features/Export/ExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Features/Export/ExportView.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000C /* Sources/FuzzyAuthApp/Features/Settings/SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Features/Settings/SettingsView.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000D /* Sources/FuzzyAuthApp/Features/Settings/ManageFoldersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Features/Settings/ManageFoldersView.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000E /* Sources/FuzzyAuthApp/Shared/Components/AuthItemRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Shared/Components/AuthItemRow.swift; sourceTree = SOURCE_ROOT; };
@@ -83,6 +82,8 @@
 		200000000000000000000020 /* FuzzyAuthUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FuzzyAuthUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000022 /* Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/FuzzyAuthUITests/FuzzyAuthScreenshotTests.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000023 /* Sources/FuzzyAuthApp/Shared/BackupCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/FuzzyAuthApp/Shared/BackupCoordinator.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000024 /* ProjectSupport/FuzzyAuth.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ProjectSupport/FuzzyAuth.entitlements; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -110,12 +111,12 @@
 				200000000000000000000008 /* Sources/FuzzyAuthApp/Features/Add/AddAccountView.swift */,
 				200000000000000000000009 /* Sources/FuzzyAuthApp/Features/Import/ImportView.swift */,
 				20000000000000000000000A /* Sources/FuzzyAuthApp/Features/Import/QRScannerView.swift */,
-				20000000000000000000000B /* Sources/FuzzyAuthApp/Features/Export/ExportView.swift */,
 				20000000000000000000000C /* Sources/FuzzyAuthApp/Features/Settings/SettingsView.swift */,
 				20000000000000000000000D /* Sources/FuzzyAuthApp/Features/Settings/ManageFoldersView.swift */,
 				20000000000000000000000E /* Sources/FuzzyAuthApp/Shared/Components/AuthItemRow.swift */,
 				20000000000000000000000F /* Sources/FuzzyAuthApp/Shared/Components/CodeCountdownView.swift */,
 				200000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift */,
+				200000000000000000000023 /* Sources/FuzzyAuthApp/Shared/BackupCoordinator.swift */,
 			);
 			name = App;
 			sourceTree = "<group>";
@@ -151,6 +152,7 @@
 			isa = PBXGroup;
 			children = (
 				20000000000000000000001E /* ProjectSupport/FuzzyAuthApp-Info.plist */,
+				200000000000000000000024 /* ProjectSupport/FuzzyAuth.entitlements */,
 			);
 			name = ProjectSupport;
 			sourceTree = "<group>";
@@ -268,12 +270,12 @@
 				100000000000000000000008 /* Sources/FuzzyAuthApp/Features/Add/AddAccountView.swift in Sources */,
 				100000000000000000000009 /* Sources/FuzzyAuthApp/Features/Import/ImportView.swift in Sources */,
 				10000000000000000000000A /* Sources/FuzzyAuthApp/Features/Import/QRScannerView.swift in Sources */,
-				10000000000000000000000B /* Sources/FuzzyAuthApp/Features/Export/ExportView.swift in Sources */,
 				10000000000000000000000C /* Sources/FuzzyAuthApp/Features/Settings/SettingsView.swift in Sources */,
 				10000000000000000000000D /* Sources/FuzzyAuthApp/Features/Settings/ManageFoldersView.swift in Sources */,
 				10000000000000000000000E /* Sources/FuzzyAuthApp/Shared/Components/AuthItemRow.swift in Sources */,
 				10000000000000000000000F /* Sources/FuzzyAuthApp/Shared/Components/CodeCountdownView.swift in Sources */,
 				100000000000000000000021 /* Sources/FuzzyAuthApp/Shared/Components/MinimalAuthViews.swift in Sources */,
+				100000000000000000000023 /* Sources/FuzzyAuthApp/Shared/BackupCoordinator.swift in Sources */,
 				100000000000000000000010 /* Sources/FuzzyAuthCore/Models/OTPAlgorithm.swift in Sources */,
 				100000000000000000000011 /* Sources/FuzzyAuthCore/Models/AuthFolder.swift in Sources */,
 				100000000000000000000012 /* Sources/FuzzyAuthCore/Models/AuthItem.swift in Sources */,
@@ -432,6 +434,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = ProjectSupport/FuzzyAuth.entitlements;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = VD7DMST4GD;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -460,6 +463,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = ProjectSupport/FuzzyAuth.entitlements;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = VD7DMST4GD;
 				GENERATE_INFOPLIST_FILE = NO;

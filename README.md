@@ -1,12 +1,12 @@
 # Authenticator
 
-Native SwiftUI authenticator app for iOS 26. The app is fully offline, stores TOTP secrets in Keychain only, and supports Google Authenticator migration imports plus encrypted JSON backups.
+Native SwiftUI authenticator app for iOS 26. The app stores TOTP secrets in the device Keychain, supports Google Authenticator migration imports, and offers optional password-encrypted automatic backups in the user's private iCloud database.
 
 ## Structure
 
-- `Sources/FuzzyAuthCore`: testable models, security, TOTP, import/export, repositories.
+- `Sources/FuzzyAuthCore`: testable models, security, TOTP, import, backup encryption, repositories.
 - `Sources/FuzzyAuthApp`: SwiftUI app, design system, screens, reusable components.
-- `Tests/FuzzyAuthCoreTests`: unit coverage for code generation, parsing, migration decoding, folder sorting, duplicate detection, and export round trips.
+- `Tests/FuzzyAuthCoreTests`: unit coverage for code generation, parsing, migration decoding, folder sorting, duplicate detection, and encrypted backup round trips.
 
 ## Verification
 

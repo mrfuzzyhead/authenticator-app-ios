@@ -3,19 +3,15 @@ import FuzzyAuthCore
 #endif
 import SwiftData
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ImportView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var existingItems: [AuthItem]
-    @Query private var folders: [AuthFolder]
     @State private var payload = ""
-    @State private var backupPassword = ""
     @State private var drafts: [AuthItemDraft] = []
     @State private var summary = ""
     @State private var showingScanner = false
-    @State private var showingBackupImporter = false
     @FocusState private var isPayloadFocused: Bool
     private let parser = OTPAUTHParser()
     private let migrationDecoder = GoogleMigrationDecoder()
@@ -44,17 +40,6 @@ struct ImportView: View {
                     .accessibilityIdentifier("import.preview")
                 }
 
-                Section("Encrypted Backup") {
-                    SecureField("Backup password", text: $backupPassword)
-                    Button {
-                        showingBackupImporter = true
-                    } label: {
-                        Label("Import Backup File", systemImage: "lock.doc")
-                    }
-                    .disabled(backupPassword.count < 12)
-                    .accessibilityIdentifier("import.backupFile")
-                }
-
                 Section("Preview") {
                     ForEach(drafts) { draft in
                         VStack(alignment: .leading) {
@@ -74,9 +59,6 @@ struct ImportView: View {
                 }
             }
             .navigationTitle("Import")
-            .fileImporter(isPresented: $showingBackupImporter, allowedContentTypes: [.json, .data]) { result in
-                Task { await importBackup(result) }
-            }
             .sheet(isPresented: $showingScanner) {
                 NavigationStack {
                     QRScannerView { value in
@@ -149,44 +131,4 @@ struct ImportView: View {
         summary = "Imported \(result.accepted.count - failed), skipped \(result.skipped.count), failed \(failed)"
     }
 
-    private func importBackup(_ result: Result<URL, Error>) async {
-        do {
-            let url = try result.get()
-            let canAccess = url.startAccessingSecurityScopedResource()
-            defer {
-                if canAccess {
-                    url.stopAccessingSecurityScopedResource()
-                }
-            }
-
-            let data = try Data(contentsOf: url)
-            let document = try ExportService().decrypt(data, password: backupPassword)
-            try await restore(document)
-        } catch {
-            summary = "Backup import failed"
-        }
-    }
-
-    private func restore(_ document: BackupDocument) async throws {
-        let existingFolderIDs = Set(folders.map(\.id))
-        for backupFolder in document.folders where !existingFolderIDs.contains(backupFolder.id) {
-            modelContext.insert(AuthFolder(id: backupFolder.id, name: backupFolder.name, sortOrder: backupFolder.sortOrder))
-        }
-
-        let backupDrafts = document.items.map {
-            AuthItemDraft(
-                id: $0.id,
-                issuer: $0.issuer,
-                accountName: $0.accountName,
-                secret: $0.secret,
-                folderID: $0.folderID,
-                isPinned: $0.isPinned,
-                digits: $0.digits,
-                period: $0.period,
-                algorithm: $0.algorithm
-            )
-        }
-        drafts = backupDrafts
-        await importDrafts()
-    }
 }

@@ -62,26 +62,13 @@ final class FuzzyAuthUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["itemList.empty"].label, "No items in this folder yet.")
     }
 
-    func testPinCopyAndExportFlow() throws {
+    func testSettingsButtonOpensSettings() throws {
         let app = try makeApp()
         app.launch()
-        waitForDashboard(app)
-        addSampleAccount(in: app)
+        XCTAssertTrue(app.buttons["toolbar.settings"].waitForExistence(timeout: 5))
+        app.buttons["toolbar.settings"].tap()
 
-        app.buttons["dashboard.allItems"].tap()
-        let firstItem = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "authItem.")).firstMatch
-        XCTAssertTrue(firstItem.waitForExistence(timeout: 5))
-        firstItem.press(forDuration: 1)
-        app.buttons["Pin"].tap()
-        firstItem.tap()
-
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["toolbar.export"].tap()
-        app.secureTextFields["export.password"].tap()
-        app.secureTextFields["export.password"].typeText("correct horse battery staple")
-        app.buttons["export.create"].tap()
-
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Encrypted backup ready")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     }
 
     private func makeApp() throws -> XCUIApplication {

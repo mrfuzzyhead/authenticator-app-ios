@@ -8,6 +8,7 @@ import UIKit
 #endif
 
 struct DashboardView: View {
+    @Environment(BackupCoordinator.self) private var backup
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \AuthFolder.sortOrder) private var folders: [AuthFolder]
     @Query private var items: [AuthItem]
@@ -24,6 +25,9 @@ struct DashboardView: View {
     @State private var importMessage: String?
     @State private var seededDemoData = false
     @State private var searchText = ""
+    @State private var showingSettings = false
+    @State private var showingBackupPrompt = false
+    @AppStorage("hasShownBackupSetupPrompt") private var hasShownBackupSetupPrompt = false
     private let parser = OTPAUTHParser()
     private let migrationDecoder = GoogleMigrationDecoder()
     private let secretStore = KeychainService()
@@ -65,6 +69,9 @@ struct DashboardView: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    settingsToolbarButton
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     addFolderToolbarButton
                     addToolbarButton
@@ -72,12 +79,18 @@ struct DashboardView: View {
             }
             #else
             .toolbar {
+                ToolbarItem {
+                    settingsToolbarButton
+                }
                 ToolbarItemGroup {
                     addFolderToolbarButton
                     addToolbarButton
                 }
             }
             #endif
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
         }
         .sheet(isPresented: $showingAddFolder) {
             FolderEditorSheet(title: "Add folder", name: "") { name in
@@ -118,12 +131,31 @@ struct DashboardView: View {
         } message: {
             Text(importMessage ?? "")
         }
+        .alert("Protect Your Codes", isPresented: $showingBackupPrompt) {
+            Button("Set Up iCloud Backup") {
+                showingSettings = true
+            }
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("Create an encrypted automatic backup so your authenticator codes can be recovered if this device is lost or replaced.")
+        }
         .sensoryFeedback(.success, trigger: copied)
         .task {
+            await backup.refresh()
+            backup.scheduleAutomaticBackup()
+            promptForBackupIfNeeded()
             await seedScreenshotDemoIfNeeded()
             while !Task.isCancelled {
                 tick = .now
                 try? await Task.sleep(for: .seconds(1))
+            }
+        }
+        .task(id: backupDataFingerprint) {
+            backup.scheduleAutomaticBackup()
+        }
+        .onChange(of: items.count) { oldCount, newCount in
+            if oldCount == 0, newCount > 0 {
+                promptForBackupIfNeeded()
             }
         }
     }
@@ -391,6 +423,41 @@ struct DashboardView: View {
         }
         .accessibilityLabel("Add Folder")
         .accessibilityIdentifier("dashboard.newFolder")
+    }
+
+    private var settingsToolbarButton: some View {
+        Button {
+            showingSettings = true
+        } label: {
+            Image(systemName: "gearshape")
+        }
+        .accessibilityLabel("Settings")
+        .accessibilityIdentifier("toolbar.settings")
+    }
+
+    private var backupDataFingerprint: String {
+        let folderState = folders
+            .map { "\($0.id.uuidString)|\($0.name)|\($0.sortOrder)" }
+            .sorted()
+            .joined(separator: ";")
+        let itemState = items
+            .map {
+                "\($0.id.uuidString)|\($0.issuer)|\($0.accountName)|\($0.secretKeyID)|\($0.folderID?.uuidString ?? "")|\($0.isPinned)|\($0.sortOrder)|\($0.digits)|\($0.period)|\($0.algorithmRawValue)|\($0.updatedAt.timeIntervalSince1970)"
+            }
+            .sorted()
+            .joined(separator: ";")
+        return folderState + "#" + itemState
+    }
+
+    private func promptForBackupIfNeeded() {
+        guard
+            !AppRuntime.isUITesting,
+            !backup.isConfigured,
+            !items.isEmpty,
+            !hasShownBackupSetupPrompt
+        else { return }
+        hasShownBackupSetupPrompt = true
+        showingBackupPrompt = true
     }
 
     private func searchResultRow(_ item: AuthItem) -> some View {

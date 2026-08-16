@@ -7,11 +7,17 @@ import SwiftUI
 @main
 struct FuzzyAuthApp: App {
     private let container: ModelContainer
+    @State private var backupCoordinator: BackupCoordinator
 
     init() {
         do {
-            let configuration = ModelConfiguration(isStoredInMemoryOnly: AppRuntime.isUITesting)
-            container = try ModelContainer(for: AuthFolder.self, AuthItem.self, configurations: configuration)
+            let configuration = ModelConfiguration(
+                isStoredInMemoryOnly: AppRuntime.isUITesting,
+                cloudKitDatabase: .none
+            )
+            let container = try ModelContainer(for: AuthFolder.self, AuthItem.self, configurations: configuration)
+            self.container = container
+            _backupCoordinator = State(initialValue: BackupCoordinator(container: container))
         } catch {
             fatalError("Unable to create SwiftData container: \(error)")
         }
@@ -21,6 +27,7 @@ struct FuzzyAuthApp: App {
         WindowGroup {
             RootView()
                 .modelContainer(container)
+                .environment(backupCoordinator)
         }
     }
 }
